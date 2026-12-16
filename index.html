@@ -149,222 +149,278 @@ main{padding:12px}
 <footer>
 鄰田農創｜彰化小農・支持在地農業
 </footer>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://fvgwtmqdebpfuvkmiabg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_BCC5pOwPVJ2gX7bCSPKXnw_xIl1u5D7";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// 請填入 LINE 官方帳號 Basic ID
 const LINE_ID = "@請填入你的LINE官方帳號ID";
 
-const defaults=[
-{
-id:"white",
-name:"阿泉伯白花椰菜",
-farmer:"阿泉伯",
-farm:"林記觀光明農場",
-origin:"彰化溪湖",
-emoji:"🤍",
-color:"",
-status:"12月中旬現採供應・本週限量",
-description:"花球緊密潔白，口感清甜脆嫩。透過分批定植與土壤水分監測，細心控管成熟度。",
-variants:[
-{id:"w1",name:"單顆（約600～800g）",price:90},
-{id:"w2",name:"2顆家庭組",price:170}
-]
-},
-{
-id:"green",
-name:"陳姐綠花椰菜",
-farmer:"陳姐",
-farm:"陳姐智慧菜園",
-origin:"雲林西螺",
-emoji:"💚",
-color:"green",
-status:"12月產期穩定・當日採收",
-description:"花蕾翠綠飽滿，搭配環境溫濕度紀錄與精準灌溉，維持穩定品質。",
-variants:[
-{id:"g1",name:"每包2入（約500g）",price:95}
-]
-},
-{
-id:"purple",
-name:"阿豪紫花椰菜",
-farmer:"阿豪",
-farm:"綠生代農場",
-origin:"嘉義民雄",
-emoji:"💜",
-color:"purple",
-status:"12月限量批次・本週現採",
-description:"色澤亮麗、風味細緻，適合涼拌、清炒或配色料理，採批次登記控管產量。",
-variants:[
-{id:"p1",name:"單顆（約500～650g）",price:100}
-]
+let products = [];
+let cart = {};
+
+async function loadProducts() {
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("is_active", true);
+
+  if (error) {
+    alert("商品讀取失敗：" + error.message);
+    return;
+  }
+
+  const { data: variants, error: variantError } = await db
+    .from("product_variants")
+    .select("*")
+    .eq("is_active", true);
+
+  if (variantError) {
+    alert("商品規格讀取失敗：" + variantError.message);
+    return;
+  }
+
+  products = data.map(p => ({
+    ...p,
+    color: p.name.includes("白") ? "#f5f5ed" :
+           p.name.includes("綠") ? "#dcebd5" : "#ead7e8",
+    emoji: p.name.includes("白") ? "🥦" :
+           p.name.includes("綠") ? "🥬" : "🍆",
+    variants: variants
+      .filter(v => v.product_id === p.id)
+      .map(v => ({
+        id: String(v.id),
+        name: v.name,
+        price: Number(v.price)
+      }))
+  }));
+
+  renderProducts();
+  renderCart();
 }
-];
 
-let products=loadProducts();
-let cart={};
+function renderProducts() {
+  const list = document.getElementById("productsList");
 
-function loadProducts(){
-try{
-const saved=JSON.parse(localStorage.getItem("farmPrices"));
-if(saved){
-defaults.forEach(p=>{
-const old=saved.find(x=>x.id===p.id);
-if(old){
-p.variants.forEach(v=>{
-const ov=old.variants.find(x=>x.id===v.id);
-if(ov && Number.isFinite(ov.price))v.price=ov.price;
+  list.innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="product-image" style="background:${p.color}">
+        ${p.emoji}
+      </div>
+      <div class="product-info">
+        <h3>${p.name}</h3>
+        <p>農夫：${p.farmer || ""}</p>
+        <p>農場：${p.farm || ""}</p>
+        <p>產地：${p.origin || ""}</p>
+        <p>${p.description || ""}</p>
+        <select id="variant-${p.id}">
+          ${p.variants.map(v => `
+            <option value="${v.id}">
+              ${v.name} - NT$${v.price}
+            </option>
+          `).join("")}
+        </select>
+        <button onclick="add('${p.id}')">加入購物車</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function findVariant(id) {
+  for (const p of products) {
+    const v = p.variants.find(item => item.id === String(id));
+    if (v) return v;
+  }
+  return null;
+}
+
+function add(productId) {
+  const select = document.getElementById("variant-" + productId);
+  const variantId = select.value;
+  const variant = findVariant(variantId);
+
+  if (!variant) return;
+
+  if (!cart[variantId]) {
+    cart[variantId] = {
+      id: variantId,
+      name: variant.name,
+      price: variant.price,
+      qty: 0
+    };
+  }
+
+  cart[variantId].qty++;
+  renderCart();
+}
+
+function changeQty(id, amount) {
+  if (!cart[id]) return;
+
+  cart[id].qty += amount;
+
+  if (cart[id].qty <= 0) {
+    delete cart[id];
+  }
+
+  renderCart();
+}
+
+function renderCart() {
+  const list = document.getElementById("cartList");
+  const totalElement = document.getElementById("total");
+
+  const items = Object.values(cart);
+
+  if (items.length === 0) {
+    list.innerHTML = "<p>購物車目前是空的</p>";
+    totalElement.textContent = "NT$0";
+    return;
+  }
+
+  list.innerHTML = items.map(item => `
+    <div class="cart-item">
+      <span>${item.name}</span>
+      <button onclick="changeQty('${item.id}', -1)">－</button>
+      ${item.qty}
+      <button onclick="changeQty('${item.id}', 1)">＋</button>
+      <span>NT$${item.price * item.qty}</span>
+    </div>
+  `).join("");
+
+  const total = items.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  totalElement.textContent = "NT$" + total;
+}
+
+function toggleAdmin() {
+  const admin = document.getElementById("admin");
+  if (admin) {
+    admin.style.display =
+      admin.style.display === "none" ? "block" : "none";
+  }
+}
+
+function calculatePrice() {
+  const market = Number(document.getElementById("market").value);
+  const cost = Number(document.getElementById("cost").value);
+  const profit = Number(document.getElementById("profit").value);
+
+  const result = document.getElementById("priceResult");
+
+  if (!result) return;
+
+  if (market <= 0 || cost < 0 || profit < 0) {
+    result.textContent = "請輸入正確數字";
+    return;
+  }
+
+  result.textContent = "建議售價：NT$" +
+    Math.ceil(cost * (1 + profit / 100));
+}
+
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const items = Object.values(cart);
+
+  if (items.length === 0) {
+    alert("請先加入商品！");
+    return;
+  }
+
+  const customerName = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const delivery = document.getElementById("delivery").value;
+  const address = document.getElementById("address").value.trim();
+  const remark = document.getElementById("remark").value.trim();
+
+  if (!customerName || !phone) {
+    alert("請填寫姓名及電話");
+    return;
+  }
+
+  if (delivery === "宅配" && !address) {
+    alert("請填寫配送地址");
+    return;
+  }
+
+  const button = e.submitter;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "訂單處理中...";
+  }
+
+  try {
+    const { data: orderId, error } = await db.rpc(
+      "create_farm_order",
+      {
+        p_customer_name: customerName,
+        p_phone: phone,
+        p_delivery_method: delivery,
+        p_address: address,
+        p_remark: remark,
+        p_items: items.map(item => ({
+          variant_id: item.id,
+          quantity: item.qty
+        }))
+      }
+    );
+
+    if (error) {
+      alert("訂單送出失敗：" + error.message);
+      return;
+    }
+
+    const total = items.reduce(
+      (sum, item) => sum + item.price * item.qty, 0
+    );
+
+    let message = `鄰田農創訂單\n訂單編號：${orderId}\n`;
+    message += `姓名：${customerName}\n電話：${phone}\n`;
+    message += `配送方式：${delivery}\n地址：${address}\n`;
+    message += `備註：${remark}\n\n商品明細：\n`;
+
+    items.forEach(item => {
+      message += `${item.name} x ${item.qty} = NT$${item.price * item.qty}\n`;
+    });
+
+    message += `\n總金額：NT$${total}`;
+
+    cart = {};
+    renderCart();
+
+    if (LINE_ID.includes("請填入")) {
+      alert("訂單已成功建立！請設定 LINE 官方帳號 ID。");
+      return;
+    }
+
+    alert("訂單已成功建立！即將開啟 LINE。");
+
+    window.open(
+      "https://line.me/R/oaMessage/" +
+      encodeURIComponent(LINE_ID) + "/?" +
+      encodeURIComponent(message),
+      "_blank"
+    );
+
+    this.reset();
+
+  } catch (error) {
+    alert("發生錯誤：" + error.message);
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "送出訂單";
+    }
+  }
 });
-}
-});
-}
-}catch(e){}
-return defaults;
-}
 
-function saveProducts(){
-localStorage.setItem("farmPrices",JSON.stringify(products));
-}
+loadProducts();
 
-function renderProducts(){
-const root=document.getElementById("productsList");
-root.innerHTML="";
-
-products.forEach(p=>{
-const card=document.createElement("article");
-card.className="card";
-card.innerHTML=`
-<div class="photo ${p.color}">${p.emoji}</div>
-<div class="cardbody">
-<h3>${p.name}</h3>
-<div class="muted">${p.farmer}｜${p.farm}<br>${p.origin}</div>
-<span class="tag">${p.status}</span>
-<p class="desc">${p.description}</p>
-<label>選擇商品規格</label>
-<select id="spec-${p.id}">
-${p.variants.map(v=>`<option value="${v.id}">${v.name}｜NT$${v.price}</option>`).join("")}
-</select>
-<div class="price">NT$${Math.min(...p.variants.map(v=>v.price))} 起</div>
-<button class="primary" onclick="add('${p.id}')">加入購物車</button>
-</div>`;
-root.appendChild(card);
-});
-}
-
-function findVariant(id){
-for(const p of products){
-const v=p.variants.find(x=>x.id===id);
-if(v)return {product:p,variant:v};
-}
-return null;
-}
-
-function add(id){
-const selected=document.getElementById("spec-"+id).value;
-cart[selected]=(cart[selected]||0)+1;
-renderCart();
-document.getElementById("cart").scrollIntoView({behavior:"smooth"});
-}
-
-function changeQty(id,n){
-cart[id]=Math.max(0,(cart[id]||0)+n);
-if(!cart[id])delete cart[id];
-renderCart();
-}
-
-function renderCart(){
-const root=document.getElementById("cartList");
-let sum=0;
-root.innerHTML="";
-const entries=Object.entries(cart).filter(([id,q])=>q>0);
-if(!entries.length){
-root.textContent="尚未選購商品";
-}else{
-entries.forEach(([id,q])=>{
-const f=findVariant(id);
-if(!f)return;
-const sub=f.variant.price*q;
-sum+=sub;
-const row=document.createElement("div");
-row.className="row";
-row.innerHTML=`
-<div><strong>${f.product.name}</strong>
-<div class="muted">${f.variant.name}｜NT$${f.variant.price}</div>
-<strong>NT$${sub}</strong></div>
-<div class="qty">
-<button type="button" onclick="changeQty('${id}',-1)">－</button>
-<strong>${q}</strong>
-<button type="button" onclick="changeQty('${id}',1)">＋</button>
-</div>`;
-root.appendChild(row);
-});
-}
-document.getElementById("total").textContent="商品小計：NT$"+sum;
-}
-
-document.getElementById("delivery").addEventListener("change",e=>{
-document.getElementById("addressBox").style.display=
-e.target.value==="宅配"?"block":"none";
-});
-
-document.getElementById("orderForm").addEventListener("submit",e=>{
-e.preventDefault();
-
-const entries=Object.entries(cart).filter(([id,q])=>q>0);
-if(!entries.length){
-alert("請先選購商品！");
-return;
-}
-
-const name=document.getElementById("name").value.trim();
-const phone=document.getElementById("phone").value.trim();
-const delivery=document.getElementById("delivery").value;
-const address=document.getElementById("address").value.trim();
-const remark=document.getElementById("remark").value.trim();
-
-if(delivery==="宅配"&&!address){
-alert("請填寫配送地址！");
-return;
-}
-
-let total=0;
-const details=entries.map(([id,q])=>{
-const f=findVariant(id);
-const sub=f.variant.price*q;
-total+=sub;
-return `${f.product.name}\n農夫：${f.product.farmer}\n規格：${f.variant.name}\n數量：${q}\n小計：NT$${sub}`;
-}).join("\n\n");
-
-const message=`您好，我要向鄰田農創訂購：
-
-訂購人：${name}
-電話：${phone}
-
-商品明細：
-${details}
-
-商品總額：NT$${total}
-交貨方式：${delivery}
-${delivery==="宅配"?"配送地址："+address:""}
-宅配運費：待確認
-付款方式：LINE 確認訂單後付款
-備註：${remark||"無"}
-
-請協助確認訂單，謝謝！`;
-
-if(LINE_ID.includes("請填入")){
-alert("請先設定 LINE 官方帳號 Basic ID。");
-return;
-}
-
-const url="https://line.me/R/oaMessage/"+
-encodeURIComponent(LINE_ID)+"/?"+encodeURIComponent(message);
-window.location.href=url;
-});
-
-
-renderProducts();
-renderCart();
 </script>
 </body>
 </html>
