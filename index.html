@@ -362,68 +362,6 @@ encodeURIComponent(LINE_ID)+"/?"+encodeURIComponent(message);
 window.location.href=url;
 });
 
-// 價格管理
-function toggleAdmin(){
-const a=document.getElementById("admin");
-a.style.display=a.style.display==="block"?"none":"block";
-if(a.style.display==="block")renderAdmin();
-}
-
-function renderAdmin(){
-const root=document.getElementById("adminList");
-root.innerHTML="";
-products.forEach(p=>{
-p.variants.forEach(v=>{
-const div=document.createElement("div");
-div.innerHTML=`
-<label>${p.name}｜${v.name}｜目前售價</label>
-<input id="price-${v.id}" type="number" min="1" value="${v.price}">
-`;
-root.appendChild(div);
-});
-});
-const btn=document.createElement("button");
-btn.className="primary";
-btn.textContent="儲存所有商品價格";
-btn.onclick=saveAdmin;
-root.appendChild(btn);
-}
-
-function saveAdmin(){
-for(const p of products){
-for(const v of p.variants){
-const value=Number(document.getElementById("price-"+v.id).value);
-if(!Number.isFinite(value)||value<=0){
-alert("請輸入正確的售價");
-return;
-}
-}
-}
-for(const p of products){
-for(const v of p.variants){
-v.price=Number(document.getElementById("price-"+v.id).value);
-}
-}
-saveProducts();
-renderProducts();
-renderCart();
-renderAdmin();
-alert("價格已儲存於目前瀏覽器！");
-}
-
-function calculatePrice(){
-const market=Number(document.getElementById("market").value);
-const cost=Number(document.getElementById("cost").value);
-const profit=Number(document.getElementById("profit").value);
-if(!Number.isFinite(market)||!Number.isFinite(cost)||!Number.isFinite(profit)||
-market<0||cost<0||profit<0){
-alert("請輸入有效的行情、成本及利潤");
-return;
-}
-const result=Math.ceil(Math.max(market,cost)+profit);
-document.getElementById("suggestion").textContent=
-"建議售價：NT$"+result+"（請確認後手動填入商品價格）";
-}
 
 renderProducts();
 renderCart();
