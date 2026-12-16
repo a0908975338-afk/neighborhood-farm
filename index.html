@@ -20,9 +20,21 @@ main{max-width:1000px;margin:auto;padding:18px}
 h2{color:#315b3c}
 .products{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .card{background:white;border:1px solid #e5eae3;border-radius:16px;overflow:hidden}
-.photo{height:175px;display:flex;align-items:center;justify-content:center;font-size:85px;background:#edf4e9}
-.photo.green{background:#e4f0e2}
-.photo.purple{background:#f0e8f4}
+.photo{
+  height:200px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#edf4e9;
+  color:#788579;
+}
+
+.photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
 .cardbody{padding:17px}
 .card h3{margin:0 0 7px}
 .muted{color:#788579;font-size:13px;line-height:1.7}
@@ -45,7 +57,7 @@ footer{background:#24452f;color:white;text-align:center;padding:28px;margin-top:
 .note{font-size:12px;color:#788579;line-height:1.8}
 @media(max-width:700px){
 .products{grid-template-columns:1fr}
-.photo{height:130px}
+.photo{height:200px}
 .desc{min-height:0}
 .grid2{grid-template-columns:1fr}
 main{padding:12px}
@@ -162,21 +174,19 @@ async function loadProducts() {
     alert("商品規格讀取失敗：" + variantError.message);
     return;
   }
-
+console.log("Supabase 商品資料：", data);
+console.log("Supabase 商品規格：", variants);
   products = data.map(p => ({
-    ...p,
-    color: p.name.includes("白") ? "#f5f5ed" :
-           p.name.includes("綠") ? "#dcebd5" : "#ead7e8",
-    emoji: p.name.includes("白") ? "🥦" :
-           p.name.includes("綠") ? "🥬" : "🍆",
-    variants: variants
-      .filter(v => v.product_id === p.id)
-      .map(v => ({
-        id: String(v.id),
-        name: v.name,
-        price: Number(v.price)
-      }))
-  }));
+  ...p,
+  image: p.image_url,
+  variants: variants
+    .filter(v => String(v.product_id) === String(p.id))
+    .map(v => ({
+      id: String(v.id),
+      name: v.name,
+      price: Number(v.price)
+    }))
+}));
 
   renderProducts();
   renderCart();
@@ -186,16 +196,22 @@ function renderProducts() {
   const list = document.getElementById("productsList");
 
   list.innerHTML = products.map(p => `
-    <div class="product-card">
-      <div class="product-image" style="background:${p.color}">
-        ${p.emoji}
+    <div class="card">
+      <div class="photo">
+        ${
+          p.image
+          ? `<img src="${p.image}" alt="${p.name}">`
+          : `<span>📷 商品照片待上傳</span>`
+        }
       </div>
-      <div class="product-info">
+
+      <div class="cardbody">
         <h3>${p.name}</h3>
-        <p>農夫：${p.farmer || ""}</p>
-        <p>農場：${p.farm || ""}</p>
-        <p>產地：${p.origin || ""}</p>
-        <p>${p.description || ""}</p>
+        <p class="muted">農夫：${p.farmer || ""}</p>
+        <p class="muted">農場：${p.farm || ""}</p>
+        <p class="muted">產地：${p.origin || ""}</p>
+        <p class="desc">${p.description || ""}</p>
+
         <select id="variant-${p.id}">
           ${p.variants.map(v => `
             <option value="${v.id}">
@@ -203,7 +219,10 @@ function renderProducts() {
             </option>
           `).join("")}
         </select>
-        <button onclick="add('${p.id}')">加入購物車</button>
+
+        <button class="primary" onclick="add('${p.id}')">
+          加入購物車
+        </button>
       </div>
     </div>
   `).join("");
