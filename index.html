@@ -1,1 +1,226 @@
 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鄰田農創｜彰化小農</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;background:#f8faf7;color:#26352a}
+header{background:#244d35;color:white;padding:25px 18px;text-align:center}
+header h1{margin:0;font-size:30px;letter-spacing:3px}
+header p{margin:10px 0 0;color:#d9eadb}
+.container{max-width:850px;margin:auto;padding:20px 16px}
+.hero{text-align:center;padding:30px 10px}
+.hero h2{font-size:25px;color:#315b3c}
+.hero p{color:#718074;line-height:1.8}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.product{background:white;border-radius:15px;padding:14px;text-align:center;box-shadow:0 2px 12px #0000000b}
+.product .pic{font-size:65px;background:#f0f5ed;border-radius:12px;padding:20px 0}
+.product h3{margin:12px 0 5px}
+.price{color:#bd7436;font-weight:bold;font-size:20px}
+.product small{color:#788579}
+button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-size:15px}
+.add{background:#315b3c;color:white;margin-top:12px;width:100%}
+.panel{background:white;padding:20px;border-radius:15px;margin-top:22px;box-shadow:0 2px 12px #0000000b}
+.panel h2{margin-top:0}
+.cartrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:12px 0}
+.qty button{padding:5px 11px;background:#edf3ed}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9e0d8;border-radius:8px;margin:6px 0 14px;font-size:16px}
+label{font-size:14px;font-weight:bold}
+.total{font-size:23px;color:#bd7436;font-weight:bold;text-align:right}
+.linebtn{width:100%;background:#06c755;color:white;font-weight:bold;font-size:18px;padding:16px}
+.note{font-size:12px;color:#7c887e;line-height:1.7}
+footer{text-align:center;padding:25px;color:#788579;font-size:13px}
+@media(max-width:550px){
+.products{grid-template-columns:1fr}
+.product{display:grid;grid-template-columns:100px 1fr;gap:8px;text-align:left;align-items:center}
+.product .pic{grid-row:span 3;font-size:48px;padding:15px 0}
+.product h3{margin:0}
+.product .add{grid-column:2;margin-top:0}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>鄰田農創</h1>
+<p>彰化小農・用心種植・新鮮直送</p>
+</header>
+
+<main class="container">
+<section class="hero">
+<h2>從彰化田間，到您的餐桌 🥦</h2>
+<p>用心栽種白色、綠色、紫色花椰菜，<br>分享土地的新鮮與美好。</p>
+</section>
+
+<h2>🌱 新鮮農產品</h2>
+<div class="products" id="products"></div>
+
+<section class="panel">
+<h2>🛒 我的購物車</h2>
+<div id="cart">尚未選購商品</div>
+<div class="total" id="total">商品小計：$0</div>
+<p class="note">宅配運費由管理者確認後另行通知。</p>
+</section>
+
+<section class="panel">
+<h2>📋 訂購資料</h2>
+<form id="orderForm">
+<label>訂購人姓名 *</label>
+<input id="customer" required placeholder="請輸入姓名">
+
+<label>聯絡電話 *</label>
+<input id="phone" required type="tel" placeholder="請輸入手機號碼">
+
+<label>交貨方式 *</label>
+<select id="delivery" required>
+<option value="宅配">宅配</option>
+<option value="自取">自取</option>
+</select>
+
+<div id="addressBox">
+<label>配送地址</label>
+<input id="address" placeholder="請輸入完整配送地址">
+</div>
+
+<label>備註</label>
+<textarea id="remark" rows="3" placeholder="其他需求或希望配送日期"></textarea>
+
+<button class="linebtn" type="submit">
+💬 前往 LINE 訂購
+</button>
+</form>
+<p class="note">
+送出後會開啟 LINE 聊天室，請確認訂購內容並按下傳送。
+訂單成立仍須由鄰田農創確認。
+</p>
+</section>
+</main>
+
+<footer>
+鄰田農創｜來自彰化土地的真心好物 💚
+</footer>
+
+<script>
+// 正式使用前請填入 LINE 官方帳號 Basic ID
+const LINE_ID = "@請填入你的LINEID";
+
+// 示範價格，正式售價可自行修改
+const products = [
+{name:"白花椰菜",price:50,unit:"顆",emoji:"🤍"},
+{name:"綠花椰菜",price:65,unit:"顆",emoji:"🥦"},
+{name:"紫花椰菜",price:85,unit:"顆",emoji:"💜"}
+];
+
+const cart = {};
+
+function renderProducts(){
+ document.getElementById("products").innerHTML=products.map((p,i)=>`
+ <article class="product">
+ <div class="pic">${p.emoji}</div>
+ <h3>${p.name}</h3>
+ <div>
+ <div class="price">$${p.price}</div>
+ <small>每${p.unit}</small>
+ </div>
+ <button class="add" onclick="add(${i})">加入購物車</button>
+ </article>`).join("");
+}
+
+function add(i){
+ cart[i]=(cart[i]||0)+1;
+ renderCart();
+}
+
+function change(i,n){
+ cart[i]=Math.max(0,(cart[i]||0)+n);
+ renderCart();
+}
+
+function renderCart(){
+ let html="",sum=0;
+ products.forEach((p,i)=>{
+  let q=cart[i]||0;
+  if(q>0){
+   sum+=q*p.price;
+   html+=`<div class="cartrow">
+   <span>${p.name} × ${q}</span>
+   <span>
+   <button type="button" onclick="change(${i},-1)">－</button>
+   <button type="button" onclick="change(${i},1)">＋</button>
+   $${q*p.price}
+   </span></div>`;
+  }
+ });
+ document.getElementById("cart").innerHTML=html||"尚未選購商品";
+ document.getElementById("total").textContent="商品小計：$"+sum;
+}
+
+document.getElementById("delivery").addEventListener("change",e=>{
+ document.getElementById("addressBox").style.display=
+ e.target.value==="宅配"?"block":"none";
+});
+
+document.getElementById("orderForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const items=products.map((p,i)=>({
+  ...p,qty:cart[i]||0
+ })).filter(p=>p.qty>0);
+
+ if(!items.length){
+  alert("請先選購商品！");
+  return;
+ }
+
+ const name=document.getElementById("customer").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const delivery=document.getElementById("delivery").value;
+ const address=document.getElementById("address").value.trim();
+ const remark=document.getElementById("remark").value.trim();
+
+ if(delivery==="宅配"&&!address){
+  alert("請填寫配送地址！");
+  return;
+ }
+
+ const subtotal=items.reduce((s,p)=>s+p.price*p.qty,0);
+ const detail=items.map(p=>
+  `${p.name} x ${p.qty}${p.unit}：$${p.price*p.qty}`
+ ).join("\n");
+
+ const message=`您好，我要向鄰田農創訂購：
+
+訂購人：${name}
+電話：${phone}
+
+商品明細：
+${detail}
+
+商品小計：NT$${subtotal}
+配送方式：${delivery}
+${delivery==="宅配"?"配送地址："+address:""}
+宅配運費：待確認
+付款方式：LINE 確認後付款
+備註：${remark||"無"}
+
+請協助確認訂單，謝謝！`;
+
+ if(LINE_ID.includes("請填入")){
+  alert("請先設定 LINE 官方帳號 ID，再開始訂購。");
+  return;
+ }
+
+ const url="https://line.me/R/oaMessage/"+
+ encodeURIComponent(LINE_ID)+"/?"+
+ encodeURIComponent(message);
+
+ window.location.href=url;
+});
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
+
