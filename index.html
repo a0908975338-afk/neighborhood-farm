@@ -126,24 +126,6 @@ main{padding:12px}
 <p class="note">開啟 LINE 後，請檢查訂購內容並按下傳送。訂單仍須由管理者確認。</p>
 </section>
 
-<section class="panel">
-<h2>⚙️ 價格管理</h2>
-<button class="primary" onclick="toggleAdmin()">開啟價格管理</button>
-<div class="admin" id="admin">
-<p class="note">以下價格修改只儲存在目前這台電腦的瀏覽器，正式跨裝置管理需再建立雲端後台。</p>
-<div id="adminList"></div>
-<h3>行情建議售價</h3>
-<label>市場／農會參考行情（元）</label>
-<input id="market" type="number" min="0" placeholder="輸入行情">
-<label>成本（元）</label>
-<input id="cost" type="number" min="0" placeholder="輸入成本">
-<label>預期利潤（元）</label>
-<input id="profit" type="number" min="0" placeholder="輸入利潤">
-<button class="primary" onclick="calculatePrice()">計算建議價格</button>
-<p id="suggestion"></p>
-</div>
-</section>
-
 </main>
 
 <footer>
