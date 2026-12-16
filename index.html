@@ -3,224 +3,430 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>鄰田農創｜彰化小農</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;background:#f8faf7;color:#26352a}
-header{background:#244d35;color:white;padding:25px 18px;text-align:center}
-header h1{margin:0;font-size:30px;letter-spacing:3px}
-header p{margin:10px 0 0;color:#d9eadb}
-.container{max-width:850px;margin:auto;padding:20px 16px}
-.hero{text-align:center;padding:30px 10px}
-.hero h2{font-size:25px;color:#315b3c}
-.hero p{color:#718074;line-height:1.8}
-.products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.product{background:white;border-radius:15px;padding:14px;text-align:center;box-shadow:0 2px 12px #0000000b}
-.product .pic{font-size:65px;background:#f0f5ed;border-radius:12px;padding:20px 0}
-.product h3{margin:12px 0 5px}
-.price{color:#bd7436;font-weight:bold;font-size:20px}
-.product small{color:#788579}
-button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-size:15px}
-.add{background:#315b3c;color:white;margin-top:12px;width:100%}
-.panel{background:white;padding:20px;border-radius:15px;margin-top:22px;box-shadow:0 2px 12px #0000000b}
-.panel h2{margin-top:0}
-.cartrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:12px 0}
-.qty button{padding:5px 11px;background:#edf3ed}
-input,select,textarea{width:100%;padding:12px;border:1px solid #d9e0d8;border-radius:8px;margin:6px 0 14px;font-size:16px}
-label{font-size:14px;font-weight:bold}
-.total{font-size:23px;color:#bd7436;font-weight:bold;text-align:right}
-.linebtn{width:100%;background:#06c755;color:white;font-weight:bold;font-size:18px;padding:16px}
-.note{font-size:12px;color:#7c887e;line-height:1.7}
-footer{text-align:center;padding:25px;color:#788579;font-size:13px}
-@media(max-width:550px){
+body{margin:0;background:#f7f9f6;color:#29382d;font-family:Arial,"Noto Sans TC",sans-serif}
+header{background:#315b3c;color:white;text-align:center;padding:28px 15px}
+header h1{margin:0;font-size:32px;letter-spacing:5px}
+header p{margin:10px 0 0}
+nav{background:white;padding:14px;text-align:center;position:sticky;top:0;z-index:5}
+nav a{color:#315b3c;text-decoration:none;margin:0 10px;font-size:14px}
+main{max-width:1000px;margin:auto;padding:18px}
+.hero{background:#eaf1e7;padding:40px 15px;text-align:center;border-radius:18px;margin:15px 0 30px}
+.hero h2{color:#315b3c;font-size:26px}
+.hero p{line-height:1.9;color:#657468}
+h2{color:#315b3c}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:white;border:1px solid #e5eae3;border-radius:16px;overflow:hidden}
+.photo{height:175px;display:flex;align-items:center;justify-content:center;font-size:85px;background:#edf4e9}
+.photo.green{background:#e4f0e2}
+.photo.purple{background:#f0e8f4}
+.cardbody{padding:17px}
+.card h3{margin:0 0 7px}
+.muted{color:#788579;font-size:13px;line-height:1.7}
+.desc{font-size:14px;line-height:1.8;min-height:85px;color:#627066}
+.tag{display:inline-block;background:#edf5eb;color:#426a47;padding:5px 10px;border-radius:20px;font-size:12px;margin:9px 0}
+.price{font-size:22px;color:#bd813e;font-weight:bold;margin:12px 0}
+select,input,textarea{width:100%;padding:12px;border:1px solid #dce4da;border-radius:9px;margin:7px 0 13px;font-size:15px;background:white}
+label{display:block;font-weight:bold;font-size:14px}
+button{border:0;border-radius:9px;padding:12px;cursor:pointer;font-size:15px}
+.primary{background:#315b3c;color:white;width:100%}
+.panel{background:white;border:1px solid #e5eae3;border-radius:16px;padding:20px;margin:23px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding:13px 0}
+.qty{display:flex;gap:8px;align-items:center}
+.qty button{background:#edf4e9;color:#315b3c}
+.total{text-align:right;color:#bd813e;font-size:24px;font-weight:bold;margin-top:20px}
+.line{background:#06c755;color:white;width:100%;font-weight:bold;padding:16px;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+footer{background:#24452f;color:white;text-align:center;padding:28px;margin-top:35px}
+.admin{display:none}
+.note{font-size:12px;color:#788579;line-height:1.8}
+@media(max-width:700px){
 .products{grid-template-columns:1fr}
-.product{display:grid;grid-template-columns:100px 1fr;gap:8px;text-align:left;align-items:center}
-.product .pic{grid-row:span 3;font-size:48px;padding:15px 0}
-.product h3{margin:0}
-.product .add{grid-column:2;margin-top:0}
+.photo{height:130px}
+.desc{min-height:0}
+.grid2{grid-template-columns:1fr}
+main{padding:12px}
 }
 </style>
 </head>
 <body>
+
 <header>
 <h1>鄰田農創</h1>
-<p>彰化小農・用心種植・新鮮直送</p>
+<p>彰化小農・用心耕作・新鮮分享</p>
 </header>
 
-<main class="container">
+<nav>
+<a href="#products">商品選購</a>
+<a href="#about">品牌故事</a>
+<a href="#cart">購物車</a>
+<a href="#order">訂購資料</a>
+</nav>
+
+<main>
+
 <section class="hero">
-<h2>從彰化田間，到您的餐桌 🥦</h2>
-<p>用心栽種白色、綠色、紫色花椰菜，<br>分享土地的新鮮與美好。</p>
+<h2>從農夫的田間，到您的餐桌 🌱</h2>
+<p>白色、綠色、紫色，三色花椰菜。<br>認識用心耕作的農夫，支持台灣在地農業。</p>
 </section>
 
-<h2>🌱 新鮮農產品</h2>
-<div class="products" id="products"></div>
+<h2 id="products">🥦 新鮮農產品</h2>
+<div class="products" id="productsList"></div>
 
-<section class="panel">
+<section class="panel" id="about">
+<h2>🌱 關於鄰田農創</h2>
+<p style="line-height:2">
+鄰田農創連結不同產區的用心農夫，分享新鮮花椰菜。
+從彰化溪湖、雲林西螺到嘉義民雄，
+讓消費者認識每一份農產品背後的農夫與土地。
+</p>
+<strong>鄰田農創｜來自土地的真心好物。</strong>
+</section>
+
+<section class="panel" id="cart">
 <h2>🛒 我的購物車</h2>
-<div id="cart">尚未選購商品</div>
-<div class="total" id="total">商品小計：$0</div>
-<p class="note">宅配運費由管理者確認後另行通知。</p>
+<div id="cartList">尚未選購商品</div>
+<div class="total" id="total">商品小計：NT$0</div>
+<p class="note">宅配運費依訂單確認後另行通知。</p>
 </section>
 
-<section class="panel">
+<section class="panel" id="order">
 <h2>📋 訂購資料</h2>
 <form id="orderForm">
+<div class="grid2">
+<div>
 <label>訂購人姓名 *</label>
-<input id="customer" required placeholder="請輸入姓名">
-
+<input id="name" required placeholder="請輸入姓名">
+</div>
+<div>
 <label>聯絡電話 *</label>
-<input id="phone" required type="tel" placeholder="請輸入手機號碼">
+<input id="phone" type="tel" required placeholder="請輸入電話">
+</div>
+</div>
 
-<label>交貨方式 *</label>
-<select id="delivery" required>
-<option value="宅配">宅配</option>
+<label>交貨方式</label>
+<select id="delivery">
+<option value="宅配">宅配（運費待確認）</option>
 <option value="自取">自取</option>
 </select>
 
 <div id="addressBox">
-<label>配送地址</label>
-<input id="address" placeholder="請輸入完整配送地址">
+<label>宅配地址 *</label>
+<input id="address" placeholder="請輸入配送地址">
 </div>
 
 <label>備註</label>
-<textarea id="remark" rows="3" placeholder="其他需求或希望配送日期"></textarea>
+<textarea id="remark" rows="3" placeholder="其他需求"></textarea>
 
-<button class="linebtn" type="submit">
-💬 前往 LINE 訂購
-</button>
+<button class="line" type="submit">💬 前往 LINE 訂購</button>
 </form>
-<p class="note">
-送出後會開啟 LINE 聊天室，請確認訂購內容並按下傳送。
-訂單成立仍須由鄰田農創確認。
-</p>
+<p class="note">開啟 LINE 後，請檢查訂購內容並按下傳送。訂單仍須由管理者確認。</p>
 </section>
+
+<section class="panel">
+<h2>⚙️ 價格管理</h2>
+<button class="primary" onclick="toggleAdmin()">開啟價格管理</button>
+<div class="admin" id="admin">
+<p class="note">以下價格修改只儲存在目前這台電腦的瀏覽器，正式跨裝置管理需再建立雲端後台。</p>
+<div id="adminList"></div>
+<h3>行情建議售價</h3>
+<label>市場／農會參考行情（元）</label>
+<input id="market" type="number" min="0" placeholder="輸入行情">
+<label>成本（元）</label>
+<input id="cost" type="number" min="0" placeholder="輸入成本">
+<label>預期利潤（元）</label>
+<input id="profit" type="number" min="0" placeholder="輸入利潤">
+<button class="primary" onclick="calculatePrice()">計算建議價格</button>
+<p id="suggestion"></p>
+</div>
+</section>
+
 </main>
 
 <footer>
-鄰田農創｜來自彰化土地的真心好物 💚
+鄰田農創｜彰化小農・支持在地農業
 </footer>
 
 <script>
-// 正式使用前請填入 LINE 官方帳號 Basic ID
-const LINE_ID = "@請填入你的LINEID";
 
-// 示範價格，正式售價可自行修改
-const products = [
-{name:"白花椰菜",price:50,unit:"顆",emoji:"🤍"},
-{name:"綠花椰菜",price:65,unit:"顆",emoji:"🥦"},
-{name:"紫花椰菜",price:85,unit:"顆",emoji:"💜"}
+// 請填入 LINE 官方帳號 Basic ID
+const LINE_ID = "@請填入你的LINE官方帳號ID";
+
+const defaults=[
+{
+id:"white",
+name:"阿泉伯白花椰菜",
+farmer:"阿泉伯",
+farm:"林記觀光明農場",
+origin:"彰化溪湖",
+emoji:"🤍",
+color:"",
+status:"12月中旬現採供應・本週限量",
+description:"花球緊密潔白，口感清甜脆嫩。透過分批定植與土壤水分監測，細心控管成熟度。",
+variants:[
+{id:"w1",name:"單顆（約600～800g）",price:90},
+{id:"w2",name:"2顆家庭組",price:170}
+]
+},
+{
+id:"green",
+name:"陳姐綠花椰菜",
+farmer:"陳姐",
+farm:"陳姐智慧菜園",
+origin:"雲林西螺",
+emoji:"💚",
+color:"green",
+status:"12月產期穩定・當日採收",
+description:"花蕾翠綠飽滿，搭配環境溫濕度紀錄與精準灌溉，維持穩定品質。",
+variants:[
+{id:"g1",name:"每包2入（約500g）",price:95}
+]
+},
+{
+id:"purple",
+name:"阿豪紫花椰菜",
+farmer:"阿豪",
+farm:"綠生代農場",
+origin:"嘉義民雄",
+emoji:"💜",
+color:"purple",
+status:"12月限量批次・本週現採",
+description:"色澤亮麗、風味細緻，適合涼拌、清炒或配色料理，採批次登記控管產量。",
+variants:[
+{id:"p1",name:"單顆（約500～650g）",price:100}
+]
+}
 ];
 
-const cart = {};
+let products=loadProducts();
+let cart={};
+
+function loadProducts(){
+try{
+const saved=JSON.parse(localStorage.getItem("farmPrices"));
+if(saved){
+defaults.forEach(p=>{
+const old=saved.find(x=>x.id===p.id);
+if(old){
+p.variants.forEach(v=>{
+const ov=old.variants.find(x=>x.id===v.id);
+if(ov && Number.isFinite(ov.price))v.price=ov.price;
+});
+}
+});
+}
+}catch(e){}
+return defaults;
+}
+
+function saveProducts(){
+localStorage.setItem("farmPrices",JSON.stringify(products));
+}
 
 function renderProducts(){
- document.getElementById("products").innerHTML=products.map((p,i)=>`
- <article class="product">
- <div class="pic">${p.emoji}</div>
- <h3>${p.name}</h3>
- <div>
- <div class="price">$${p.price}</div>
- <small>每${p.unit}</small>
- </div>
- <button class="add" onclick="add(${i})">加入購物車</button>
- </article>`).join("");
+const root=document.getElementById("productsList");
+root.innerHTML="";
+
+products.forEach(p=>{
+const card=document.createElement("article");
+card.className="card";
+card.innerHTML=`
+<div class="photo ${p.color}">${p.emoji}</div>
+<div class="cardbody">
+<h3>${p.name}</h3>
+<div class="muted">${p.farmer}｜${p.farm}<br>${p.origin}</div>
+<span class="tag">${p.status}</span>
+<p class="desc">${p.description}</p>
+<label>選擇商品規格</label>
+<select id="spec-${p.id}">
+${p.variants.map(v=>`<option value="${v.id}">${v.name}｜NT$${v.price}</option>`).join("")}
+</select>
+<div class="price">NT$${Math.min(...p.variants.map(v=>v.price))} 起</div>
+<button class="primary" onclick="add('${p.id}')">加入購物車</button>
+</div>`;
+root.appendChild(card);
+});
 }
 
-function add(i){
- cart[i]=(cart[i]||0)+1;
- renderCart();
+function findVariant(id){
+for(const p of products){
+const v=p.variants.find(x=>x.id===id);
+if(v)return {product:p,variant:v};
+}
+return null;
 }
 
-function change(i,n){
- cart[i]=Math.max(0,(cart[i]||0)+n);
- renderCart();
+function add(id){
+const selected=document.getElementById("spec-"+id).value;
+cart[selected]=(cart[selected]||0)+1;
+renderCart();
+document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+}
+
+function changeQty(id,n){
+cart[id]=Math.max(0,(cart[id]||0)+n);
+if(!cart[id])delete cart[id];
+renderCart();
 }
 
 function renderCart(){
- let html="",sum=0;
- products.forEach((p,i)=>{
-  let q=cart[i]||0;
-  if(q>0){
-   sum+=q*p.price;
-   html+=`<div class="cartrow">
-   <span>${p.name} × ${q}</span>
-   <span>
-   <button type="button" onclick="change(${i},-1)">－</button>
-   <button type="button" onclick="change(${i},1)">＋</button>
-   $${q*p.price}
-   </span></div>`;
-  }
- });
- document.getElementById("cart").innerHTML=html||"尚未選購商品";
- document.getElementById("total").textContent="商品小計：$"+sum;
+const root=document.getElementById("cartList");
+let sum=0;
+root.innerHTML="";
+const entries=Object.entries(cart).filter(([id,q])=>q>0);
+if(!entries.length){
+root.textContent="尚未選購商品";
+}else{
+entries.forEach(([id,q])=>{
+const f=findVariant(id);
+if(!f)return;
+const sub=f.variant.price*q;
+sum+=sub;
+const row=document.createElement("div");
+row.className="row";
+row.innerHTML=`
+<div><strong>${f.product.name}</strong>
+<div class="muted">${f.variant.name}｜NT$${f.variant.price}</div>
+<strong>NT$${sub}</strong></div>
+<div class="qty">
+<button type="button" onclick="changeQty('${id}',-1)">－</button>
+<strong>${q}</strong>
+<button type="button" onclick="changeQty('${id}',1)">＋</button>
+</div>`;
+root.appendChild(row);
+});
+}
+document.getElementById("total").textContent="商品小計：NT$"+sum;
 }
 
 document.getElementById("delivery").addEventListener("change",e=>{
- document.getElementById("addressBox").style.display=
- e.target.value==="宅配"?"block":"none";
+document.getElementById("addressBox").style.display=
+e.target.value==="宅配"?"block":"none";
 });
 
 document.getElementById("orderForm").addEventListener("submit",e=>{
- e.preventDefault();
- const items=products.map((p,i)=>({
-  ...p,qty:cart[i]||0
- })).filter(p=>p.qty>0);
+e.preventDefault();
 
- if(!items.length){
-  alert("請先選購商品！");
-  return;
- }
+const entries=Object.entries(cart).filter(([id,q])=>q>0);
+if(!entries.length){
+alert("請先選購商品！");
+return;
+}
 
- const name=document.getElementById("customer").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const delivery=document.getElementById("delivery").value;
- const address=document.getElementById("address").value.trim();
- const remark=document.getElementById("remark").value.trim();
+const name=document.getElementById("name").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const delivery=document.getElementById("delivery").value;
+const address=document.getElementById("address").value.trim();
+const remark=document.getElementById("remark").value.trim();
 
- if(delivery==="宅配"&&!address){
-  alert("請填寫配送地址！");
-  return;
- }
+if(delivery==="宅配"&&!address){
+alert("請填寫配送地址！");
+return;
+}
 
- const subtotal=items.reduce((s,p)=>s+p.price*p.qty,0);
- const detail=items.map(p=>
-  `${p.name} x ${p.qty}${p.unit}：$${p.price*p.qty}`
- ).join("\n");
+let total=0;
+const details=entries.map(([id,q])=>{
+const f=findVariant(id);
+const sub=f.variant.price*q;
+total+=sub;
+return `${f.product.name}\n農夫：${f.product.farmer}\n規格：${f.variant.name}\n數量：${q}\n小計：NT$${sub}`;
+}).join("\n\n");
 
- const message=`您好，我要向鄰田農創訂購：
+const message=`您好，我要向鄰田農創訂購：
 
 訂購人：${name}
 電話：${phone}
 
 商品明細：
-${detail}
+${details}
 
-商品小計：NT$${subtotal}
-配送方式：${delivery}
+商品總額：NT$${total}
+交貨方式：${delivery}
 ${delivery==="宅配"?"配送地址："+address:""}
 宅配運費：待確認
-付款方式：LINE 確認後付款
+付款方式：LINE 確認訂單後付款
 備註：${remark||"無"}
 
 請協助確認訂單，謝謝！`;
 
- if(LINE_ID.includes("請填入")){
-  alert("請先設定 LINE 官方帳號 ID，再開始訂購。");
-  return;
- }
+if(LINE_ID.includes("請填入")){
+alert("請先設定 LINE 官方帳號 Basic ID。");
+return;
+}
 
- const url="https://line.me/R/oaMessage/"+
- encodeURIComponent(LINE_ID)+"/?"+
- encodeURIComponent(message);
-
- window.location.href=url;
+const url="https://line.me/R/oaMessage/"+
+encodeURIComponent(LINE_ID)+"/?"+encodeURIComponent(message);
+window.location.href=url;
 });
+
+// 價格管理
+function toggleAdmin(){
+const a=document.getElementById("admin");
+a.style.display=a.style.display==="block"?"none":"block";
+if(a.style.display==="block")renderAdmin();
+}
+
+function renderAdmin(){
+const root=document.getElementById("adminList");
+root.innerHTML="";
+products.forEach(p=>{
+p.variants.forEach(v=>{
+const div=document.createElement("div");
+div.innerHTML=`
+<label>${p.name}｜${v.name}｜目前售價</label>
+<input id="price-${v.id}" type="number" min="1" value="${v.price}">
+`;
+root.appendChild(div);
+});
+});
+const btn=document.createElement("button");
+btn.className="primary";
+btn.textContent="儲存所有商品價格";
+btn.onclick=saveAdmin;
+root.appendChild(btn);
+}
+
+function saveAdmin(){
+for(const p of products){
+for(const v of p.variants){
+const value=Number(document.getElementById("price-"+v.id).value);
+if(!Number.isFinite(value)||value<=0){
+alert("請輸入正確的售價");
+return;
+}
+}
+}
+for(const p of products){
+for(const v of p.variants){
+v.price=Number(document.getElementById("price-"+v.id).value);
+}
+}
+saveProducts();
+renderProducts();
+renderCart();
+renderAdmin();
+alert("價格已儲存於目前瀏覽器！");
+}
+
+function calculatePrice(){
+const market=Number(document.getElementById("market").value);
+const cost=Number(document.getElementById("cost").value);
+const profit=Number(document.getElementById("profit").value);
+if(!Number.isFinite(market)||!Number.isFinite(cost)||!Number.isFinite(profit)||
+market<0||cost<0||profit<0){
+alert("請輸入有效的行情、成本及利潤");
+return;
+}
+const result=Math.ceil(Math.max(market,cost)+profit);
+document.getElementById("suggestion").textContent=
+"建議售價：NT$"+result+"（請確認後手動填入商品價格）";
+}
 
 renderProducts();
 renderCart();
 </script>
 </body>
 </html>
-
