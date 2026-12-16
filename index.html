@@ -278,32 +278,6 @@ function renderCart() {
   totalElement.textContent = "NT$" + total;
 }
 
-function toggleAdmin() {
-  const admin = document.getElementById("admin");
-  if (admin) {
-    admin.style.display =
-      admin.style.display === "none" ? "block" : "none";
-  }
-}
-
-function calculatePrice() {
-  const market = Number(document.getElementById("market").value);
-  const cost = Number(document.getElementById("cost").value);
-  const profit = Number(document.getElementById("profit").value);
-
-  const result = document.getElementById("priceResult");
-
-  if (!result) return;
-
-  if (market <= 0 || cost < 0 || profit < 0) {
-    result.textContent = "請輸入正確數字";
-    return;
-  }
-
-  result.textContent = "建議售價：NT$" +
-    Math.ceil(cost * (1 + profit / 100));
-}
-
 document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
